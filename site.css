@@ -373,8 +373,9 @@ dialog::backdrop{background:#141414c9}
 .slide-stage img{width:100%;aspect-ratio:16/9;object-fit:contain;background:white;box-shadow:0 8px 26px #0005}
 .slide-controls{position:absolute;inset:50% 1.5% auto;transform:translateY(-50%);display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:4}
 .slide-controls button{pointer-events:auto;display:grid;place-content:center;width:48px;height:48px;border-radius:50%;border:1px solid #fff9;background:#131313ed;color:white;cursor:pointer;font:34px/1 Arial;padding:0 0 4px;transition:background .16s,scale .16s}
-.slide-controls button:is(:hover,:focus-visible){background:var(--accent);color:var(--ink)}
-.slide-controls button:active{scale:.93}
+.slide-controls button:is(:hover,:focus-visible){background:#404040;color:#fff}
+.slide-controls button:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #242424}
+.slide-controls button:active{background:#292929;scale:.93}
 .slide-count{text-align:center;font-size:.88rem;font-variant-numeric:tabular-nums;margin:10px 0 0;color:#4a4a4a}
 @media(max-width:700px){.slide-grid.player{width:calc(100% + 24px);margin-left:-12px}.slide-stage{aspect-ratio:1.88;border-radius:10px;perspective:650px}.slide-stage .slide{width:84%;left:8%}.slide-controls{inset-inline:2px}.slide-controls button{width:44px;height:44px;font-size:30px}}
 @media(prefers-reduced-motion:reduce){.slide-stage .slide,.slide-controls button{transition:none}}
@@ -383,4 +384,4 @@ dialog::backdrop{background:#141414c9}
 .mail-invite .mail-icon{background:var(--ink)}
 .mail-invite .mail-icon::before{background:#444}
 .env-label{color:var(--ink)}
-.slide-controls button{border-color:var(--accent)}
+
