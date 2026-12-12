@@ -324,8 +324,8 @@ figcaption { font-size:.92rem;margin-top:10px }.fullpage { max-width:1150px;padd
 }
 .deck .art{background:var(--frame);aspect-ratio:1.28}
 .deck .art img{width:100%;height:100%;object-fit:cover;box-shadow:none}
-.deck:nth-child(3) .art,.pair .deck .art{padding:7%;background:var(--frame)}
-.deck:nth-child(3) .art img,.pair .deck .art img{height:auto;object-fit:contain;box-shadow:0 12px 24px #1e1e1e22}
+.pair .deck .art{padding:7%;background:var(--frame)}
+.pair .deck .art img{height:auto;object-fit:contain;box-shadow:0 12px 24px #1e1e1e22}
 .pair .deck .art{background:var(--frame)}
 .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pair .art{aspect-ratio:1.95}
