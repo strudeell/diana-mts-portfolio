@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://strudeell.github.io/diana-mts-portfolio/sitemap.xml

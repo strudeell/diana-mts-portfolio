@@ -1,0 +1,38 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Прогноз температуры Екатеринбурга · Диана Северюхина</title><meta name="description" content="Учебный проект по анализу временных рядов."><meta property="og:title" content="Прогноз температуры Екатеринбурга"><meta property="og:image" content="https://strudeell.github.io/diana-mts-portfolio/assets/slides/temp-1-1440.webp"><link rel="canonical" href="https://strudeell.github.io/diana-mts-portfolio/projects/time-series/"><link rel="icon" href="../../assets/mark.svg"><link rel="stylesheet" href="../../site.css"><script defer src="./gallery.js"></script></head><body class="deck-page"><a class="skip" href="#main">К содержанию</a><header><a class="wordmark" href="../../index.html">Диана Северюхина<span>.</span></a><nav class="lens" aria-label="Навигация"><a href="../../index.html#work">Все проекты</a></nav></header><main id="main"><h1>Прогноз температуры Екатеринбурга</h1><section class="deck-section notebook"><h2>Как устроен анализ</h2><p>Фрагменты из рабочего ноутбука final_project_diana.ipynb. На каждой дате прогноза модель использует доступную к этому дню историю. Для проверки я сопоставляю прогнозы с измеренной температурой.</p><details><summary>Подготовка таблицы прогнозов и наблюдений</summary><pre><code>forecasts = pd.concat([predict_window(origin) for origin in test_dates])
+forecasts.index.name = &quot;date&quot;
+forecasts[&quot;actual&quot;] = observed.reindex(forecasts.index)
+models = [*baselines, &quot;Норма&quot;, &quot;Тренд&quot;, &quot;Регрессия&quot;]
+assert forecasts.index.is_unique and forecasts[models].notna().all().all()
+assert (forecasts.index - forecasts[&quot;origin&quot;]).dt.days.eq(forecasts[&quot;step&quot;]).all()
+forecasts.to_csv(&quot;week02_forecasts.csv&quot;, encoding=&quot;utf-8-sig&quot;)
+print(f&quot;Окон: {len(test_dates)}, прогнозных дат: {len(forecasts)}, &quot;
+      f&quot;дат с измерениями: {forecasts.actual.count()}.&quot;)</code></pre></details><details><summary>Расчёт прогноза ARIMA на одном окне</summary><pre><code>def arima_window(origin):
+    dates = future_dates(origin)
+    history = anomaly.loc[:origin].to_numpy()
+    calendar_level = background.loc[dates].to_numpy()
+    result = pd.DataFrame(index=dates)
+    for name, model in ar_models.items():
+        pred = model.forward(y=history, h=horizon, level=[95])
+        result[name] = calendar_level + pred[&quot;mean&quot;]
+        result[name + &quot; нижняя&quot;] = calendar_level + np.asarray(pred[&quot;lo-95&quot;])
+        result[name + &quot; верхняя&quot;] = calendar_level + np.asarray(pred[&quot;hi-95&quot;])
+    return result
+
+ar_predictions = pd.concat([arima_window(date) for date in test_dates])
+assert ar_predictions.index.equals(forecasts.index) and ar_predictions.notna().all().all()
+week3_forecasts = forecasts.join(ar_predictions)
+week3_forecasts.to_csv(&quot;week03_forecasts.csv&quot;, encoding=&quot;utf-8-sig&quot;)</code></pre></details><details><summary>Выбор модели по средней абсолютной ошибке</summary><pre><code>candidates7 = [&quot;Норма&quot;, &quot;ARIMA&quot;]
+cal_mae7 = cal4[candidates7].sub(cal4.actual, axis=0).abs().mean().sort_values()
+chosen7 = cal_mae7.index[0]
+name7 = chosen7 + &quot; (переоценка)&quot;
+display(cal_mae7.rename(&quot;MAE до контроля, °C&quot;).round(3))
+print(&quot;Выбор по прошлым окнам:&quot;, name7)</code></pre></details></section><section class="deck-section" id="defense"><h2>Презентация защиты</h2><p>На данных одной метеостанции за 1960–2024 годы я проверила, как меняется точность прогноза на горизонте 14 суток. Средняя абсолютная ошибка ARIMA на контрольных данных — 3,92 °C, у календарной нормы — 4,44 °C.</p><div class="slide-grid"><figure class="slide"><a class="slide-open" data-title="Постановка задачи" href="../../assets/slides/temp-1-1440.webp" aria-label="Увеличить слайд. Постановка задачи">
+          <img src="../../assets/slides/temp-1-720.webp" srcset="../../assets/slides/temp-1-720.webp 720w, ../../assets/slides/temp-1-1440.webp 1440w" sizes="(max-width:760px) 90vw, 600px" width="1440" height="810" loading="lazy" alt="Суточные температуры в Екатеринбурге за 1960–2024 годы."></a></figure><figure class="slide"><a class="slide-open" data-title="Годовой цикл и корреляция" href="../../assets/slides/temp-2-1440.webp" aria-label="Увеличить слайд. Годовой цикл и корреляция">
+          <img src="../../assets/slides/temp-2-720.webp" srcset="../../assets/slides/temp-2-720.webp 720w, ../../assets/slides/temp-2-1440.webp 1440w" sizes="(max-width:760px) 90vw, 600px" width="1440" height="810" loading="lazy" alt="После удаления годового цикла связь между наблюдениями ослабевает с увеличением интервала."></a></figure><figure class="slide"><a class="slide-open" data-title="Сравнение моделей" href="../../assets/slides/temp-3-1440.webp" aria-label="Увеличить слайд. Сравнение моделей">
+          <img src="../../assets/slides/temp-3-720.webp" srcset="../../assets/slides/temp-3-720.webp 720w, ../../assets/slides/temp-3-1440.webp 1440w" sizes="(max-width:760px) 90vw, 600px" width="1440" height="810" loading="lazy" alt="Средняя абсолютная ошибка прогноза ARIMA — 3,92 °C, календарной нормы — 4,44 °C."></a></figure><figure class="slide"><a class="slide-open" data-title="Зимний прогноз" href="../../assets/slides/temp-4-1440.webp" aria-label="Увеличить слайд. Зимний прогноз">
+          <img src="../../assets/slides/temp-4-720.webp" srcset="../../assets/slides/temp-4-720.webp 720w, ../../assets/slides/temp-4-1440.webp 1440w" sizes="(max-width:760px) 90vw, 600px" width="1440" height="810" loading="lazy" alt="График температуры и прогнозного интервала зимой."></a></figure><figure class="slide"><a class="slide-open" data-title="Выводы" href="../../assets/slides/temp-5-1440.webp" aria-label="Увеличить слайд. Выводы">
+          <img src="../../assets/slides/temp-5-720.webp" srcset="../../assets/slides/temp-5-720.webp 720w, ../../assets/slides/temp-5-1440.webp 1440w" sizes="(max-width:760px) 90vw, 600px" width="1440" height="810" loading="lazy" alt="Рекомендации по использованию прогноза диспетчером."></a></figure></div></section></main><dialog id="viewer" aria-labelledby="viewer-label">
+  <div class="viewer-head"><p id="viewer-label"></p><button class="btn outline compact" id="zoom" type="button">Масштаб 100%</button><button class="btn outline compact" id="close" autofocus type="button">Закрыть</button></div>
+  <div class="viewer-image" role="region" aria-label="Слайд в увеличенном виде" tabindex="0"></div>
+</dialog>
+</body></html>
